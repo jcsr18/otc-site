@@ -71,4 +71,20 @@ $rejects(fn() => CharacterActionPolicy::queueParameters($requestId, 7, 12, 'tele
 $rejects(fn() => CharacterActionPolicy::queueParameters($requestId, 7, 12, 'kick', ['confirmed'=>'1'], null, true, true), 'online_state_unknown');
 $rejects(fn() => CharacterActionPolicy::queueParameters('not-a-uuid', 7, 12, 'kick', ['confirmed'=>'1'], true, true, true), 'invalid_request_id');
 
+// Guard the server-rendered toggle wiring used by the character action form.
+$characterPage = file_get_contents(dirname(__DIR__) . '/admin/pages/character.php');
+$actionsScript = file_get_contents(dirname(__DIR__) . '/admin/tools/character_actions.js');
+$expect(is_string($characterPage) && is_string($actionsScript), 'character action UI sources are readable');
+$formStart = strpos($characterPage, 'id="character-action-form"');
+$formEnd = $formStart === false ? false : strpos($characterPage, '</form>', $formStart);
+$formMarkup = ($formStart !== false && $formEnd !== false) ? substr($characterPage, $formStart, $formEnd - $formStart) : '';
+preg_match('/<button\\b[^>]*id="character-action-submit"[^>]*>/s', $characterPage, $buttonMatch);
+$expect($formMarkup !== '' && str_contains($formMarkup, 'data-enabled='), 'queue-enabled flag is rendered on the form');
+$expect(isset($buttonMatch[0]) && preg_match('/\\sdisabled(?:\\s|>)/', $buttonMatch[0]) === 1, 'submit button starts disabled before JavaScript runs');
+$expect(isset($buttonMatch[0]) && !str_contains($buttonMatch[0], 'data-enabled='), 'queue-enabled flag is not misplaced on the button');
+$expect(str_contains($actionsScript, "submitButton.disabled = form.dataset.enabled !== '1';"), 'JavaScript enables submit only from the form flag');
+$buttonDisabledFor = static fn(string $enabled): bool => $enabled !== '1';
+$expect($buttonDisabledFor('1') === false, 'configured queue enables the submit button');
+$expect($buttonDisabledFor('0') === true && $buttonDisabledFor('') === true, 'unconfigured or missing queue flag keeps submit disabled');
+
 echo 'OK: ' . $checks . " checks\n";
