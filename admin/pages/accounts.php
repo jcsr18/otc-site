@@ -515,6 +515,7 @@ else if (isset($_REQUEST['search'])) {
 												<th>Level</th>
 												<th>Vocation</th>
 												<th style="width: 40px">Edit</th>
+								<th style="width: 70px">Actions</th>
 											</tr>
 											</thead>
 											<tbody>
@@ -525,6 +526,7 @@ else if (isset($_REQUEST['search'])) {
 													<td><?php echo $player->level; ?></td>
 													<td><?php echo $player->vocation_name; ?></td>
 													<td><a href="?p=players&id=<?php echo $player->getKey() ?>" class=" btn btn-success btn-sm" title="Edit"><i class="fas fa-pencil-alt"></i></a></td>
+									<td><a href="?p=character&id=<?php echo (int)$player->getKey(); ?>&amp;account_id=<?php echo (int)$account->getId(); ?>" class="btn btn-primary btn-sm" title="Character actions">Actions</a></td>
 												</tr>
 											<?php endforeach ?>
 											</tbody>
