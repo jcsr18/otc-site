@@ -1,0 +1,52 @@
+# Local configuration and credentials
+/.env
+/.env.*
+!/.env.example
+/config.local.php
+/config.local.php.*
+/config2.local.php
+/config2.local.php.*
+/*.local.php
+/*.local.php.*
+/.htaccess
+/.myaac-admin-actions-backup-*/
+
+# Dependencies and generated releases
+/vendor/
+/node_modules/
+/tools/ext/
+/composer.phar
+/releases/
+/tmp/
+
+# Runtime data
+/system/cache/*
+!/system/cache/index.html
+!/system/cache/twig/index.html
+!/system/cache/signatures/index.html
+!/system/cache/plugins/index.html
+!/system/cache/persistent/index.html
+/system/logs/*
+!/system/logs/index.html
+/system/data/*
+!/system/data/index.html
+/system/php_sessions/*
+!/system/php_sessions/index.html
+/install/install.lock
+
+# Local editor and OS files
+/.idea/
+/.vscode/
+*.swp
+*.swo
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
+
+# Local database and backup artifacts
+*.dump
+*.sqlite
+*.db
+*.bak
