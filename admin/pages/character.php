@@ -80,7 +80,8 @@ $h = static fn (mixed $value): string => htmlspecialchars((string)$value, ENT_QU
               data-can-grant="<?= $canGrant ? '1' : '0'; ?>"
               data-can-teleport="<?= $canTeleport ? '1' : '0'; ?>"
               data-can-kick="<?= $canKick ? '1' : '0'; ?>"
-              data-is-online="<?= $online === null ? 'unknown' : ($online ? '1' : '0'); ?>">
+              data-is-online="<?= $online === null ? 'unknown' : ($online ? '1' : '0'); ?>"
+              data-enabled="<?= ($queueConfigured && $online !== null) ? '1' : '0'; ?>">
             <?= csrf(); ?>
             <input type="hidden" name="target_id" value="<?= (int)$playerId; ?>">
 
@@ -132,7 +133,7 @@ $h = static fn (mixed $value): string => htmlspecialchars((string)$value, ENT_QU
                 <small class="form-text text-muted">Escolha uma cidade existente ou informe as três coordenadas.</small>
             </div>
 
-            <button class="btn btn-primary" type="submit" id="character-action-submit" disabled data-enabled="<?= ($queueConfigured && $online !== null) ? '1' : '0'; ?>">Enviar ação</button>
+            <button class="btn btn-primary" type="submit" id="character-action-submit" disabled>Enviar ação</button>
         </form>
         <div id="character-action-status" class="mt-3" role="status" aria-live="polite"></div>
     </div>
