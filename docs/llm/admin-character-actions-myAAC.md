@@ -23,6 +23,18 @@ MyAAC integration for the paired Canary queue contract. It never updates player 
 - Failure logs include actor, target, action, request ID and a sanitized reason; they omit item/coordinate payloads and credentials. Unauthenticated requests use actor ID 0.
 - Each request uses a lowercase UUID v4. A network retry reuses the same UUID for contract idempotency. `indeterminate` requests require reconciliation in Canary before resubmitting.
 
+## Provisioning and runtime
+
+1. With the site stopped, run the reviewed MyAAC schema setup and migrations as a separate operator job. Use a temporary non-root account scoped to the migration's required objects and privileges. Supply that identity through the job's secret store, then revoke it or drop the temporary account when finished. Keep the job and its configuration outside the site's document root and runtime container.
+2. Provision the queue with a database operator using the paired SQL contract. Grant `myaac_app` only the DML required on individual application tables. Exclude the queue tables, ACL, view and procedure. Grant the dedicated queue identity only EXECUTE on enqueue and SELECT on status. Verify using `SHOW GRANTS FOR 'myaac_app'@'<host>'` and the equivalent statement for the queue identity. Check inherited roles as well.
+3. Start the web process with the prepared schema, without a startup job that reruns setup or rewrites `config.local.php`. In the local config, include `deploy/myaac-runtime-db.php` after your database defaults. Set `MYAAC_RUNTIME_DB_HOST`, `MYAAC_RUNTIME_DB_NAME` and `MYAAC_RUNTIME_DB_PASSWORD` in the web process. The include selects `myaac_app` and disables automatic migrations. Existing local settings such as the site URL and server path still belong in the local config.
+
+To check the runtime include without connecting to a database:
+
+```sh
+MYAAC_RUNTIME_DB_HOST=example.invalid MYAAC_RUNTIME_DB_NAME=example MYAAC_RUNTIME_DB_PASSWORD=fixture php -r 'define("MYAAC", true); require "deploy/myaac-runtime-db.php"; exit($config["database_user"] === "myaac_app" && $config["database_auto_migrate"] === false ? 0 : 1);'
+```
+
 ## Enabling the queue connection
 
 Actions remain unavailable unless the PHP process has all of these environment variables:
