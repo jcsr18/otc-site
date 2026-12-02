@@ -35,6 +35,20 @@ To check the runtime include without connecting to a database:
 MYAAC_RUNTIME_DB_HOST=example.invalid MYAAC_RUNTIME_DB_NAME=example MYAAC_RUNTIME_DB_PASSWORD=fixture php -r 'define("MYAAC", true); require "deploy/myaac-runtime-db.php"; exit($config["database_user"] === "myaac_app" && $config["database_auto_migrate"] === false ? 0 : 1);'
 ```
 
+### Installation and upgrade procedure
+
+Use a private working directory and a migration configuration outside every served directory. Stop the website and back up the target schema before running the job. On a fresh installation, provision the compatible Canary schema first, then complete MyAAC 1.9.7 setup against it in a separate private staging deployment. Review the installer's changes to shared game tables before proceeding. Importing `install/includes/schema.sql` alone only creates AAC tables and is insufficient to complete installation. On an upgrade, preserve the existing MyAAC schema and its recorded version.
+
+For an installed schema, prepare a private, mode 0600 PHP file setting `$config['installed'] = true`, `server_path`, `database_type` (mysql), `database_host`, `database_port`, `database_name`, `database_user` and `database_password`. Use the temporary non-root migration identity and the correct Canary server data path. Use the target release's committed checkout with Composer dependencies installed:
+
+```sh
+sh deploy/myaac-migrate.sh "$PWD" "$PRIVATE_WORKDIR" "$PRIVATE_MIGRATION_CONFIG"
+mysql --defaults-extra-file="$PRIVATE_OPERATOR_OPTIONS" --database="$TARGET_SCHEMA" \
+  --execute="SELECT value FROM myaac_config WHERE name = 'database_version';"
+```
+
+Compare the result against `DATABASE_VERSION` in the target checkout's `common.php`. Do not set the version manually to skip migrations. Using the operator account, revoke the temporary identity and check the app and queue grants described above before starting the website. Configure the web entrypoint to preserve the runtime config and launch PHP without invoking schema setup. The Canary Compose entrypoint that rewrites this file must be adapted separately before using this procedure with Compose.
+
 ## Enabling the queue connection
 
 Actions remain unavailable unless the PHP process has all of these environment variables:
