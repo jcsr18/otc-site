@@ -33,24 +33,38 @@ try {
 
         $requestId = (int) ($request['request_id'] ?? 0);
         $requestStatus = $request['status'] ?? '';
-        if ($requestId <= 0 || !in_array($requestStatus, ['pending', 'succeeded', 'failed'], true)) {
+        $outcome = $request['outcome'] ?? '';
+        $validStatus = match ($outcome) {
+            'accepted', 'deduplicated' => $requestStatus === 'pending',
+            'rate_limited' => in_array($requestStatus, ['succeeded', 'failed'], true),
+            default => false,
+        };
+        if ($requestId <= 0 || !$validStatus) {
             throw new RuntimeException('Unexpected presence sync response');
         }
-        setSession('presence_sync_request_id', $requestId);
-        $notice = $requestStatus === 'pending'
-            ? 'Solicitação registrada ou já pendente. Aguardando confirmação do Canary.'
-            : 'O Canary devolveu uma solicitação recente. Confira o estado abaixo.';
+
+        if ($outcome !== 'rate_limited') {
+            setSession('presence_sync_request_id', $requestId);
+        } else {
+            $requestId = (int) getSession('presence_sync_request_id');
+        }
+        $notice = match ($outcome) {
+            'accepted' => 'Solicitação recebida. Aguardando confirmação do Canary.',
+            'deduplicated' => 'Uma sincronização já está pendente no Canary.',
+            'rate_limited' => 'Limite de frequência atingido. Aguarde até 30 segundos e tente novamente.',
+        };
         error_log(sprintf(
-            'Presence sync request actor=%d status=%s request=%d',
+            'Presence sync request actor=%d outcome=%s status=%s request=%d',
             (int) $account_logged->getId(),
+            $outcome,
             $requestStatus,
-            $requestId
+            (int) $request['request_id']
         ));
     }
 
     $statement = $db->query(
         'SELECT request_id, status, requested_at, completed_at, last_success_at, '
-        . 'TIMESTAMPDIFF(SECOND, requested_at, UTC_TIMESTAMP()) AS age_seconds '
+        . 'TIMESTAMPDIFF(SECOND, requested_at, UTC_TIMESTAMP(6)) AS age_seconds '
         . 'FROM v_presence_sync_status ORDER BY requested_at DESC, request_id DESC LIMIT 1'
     );
     $status = $statement->fetch(PDO::FETCH_ASSOC);
