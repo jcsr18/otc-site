@@ -41,6 +41,7 @@ $menus = [
 			['name' => 'Mass Teleport Actions', 'link' => 'mass_teleport', 'icon' => 'globe', 'order' => 20],
 			['name' => 'Notepad', 'link' => 'notepad', 'icon' => 'marker', 'order' => 30],
 			['name' => 'phpinfo', 'link' => 'phpinfo', 'icon' => 'server', 'order' => 40],
+			...(superAdmin() ? [['name' => 'Infraestrutura', 'link' => 'infrastructure', 'icon' => 'sync', 'order' => 50]] : []),
 		],
 	],
 	['name' => 'Logs', 'icon' => 'bug', 'order' => 110, 'link' =>
