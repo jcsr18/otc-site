@@ -19,6 +19,12 @@ if(!$logged) {
 
 csrfProtect();
 
+if (\MyAAC\Registration\AvatarRegistration::ownsAccount($account_logged->getId())) {
+	http_response_code(403);
+	error('This operation is unavailable for accounts managed by the game service.');
+	return;
+}
+
 $email_new_time = $account_logged->getCustomField("email_new_time");
 
 if($email_new_time > 10) {

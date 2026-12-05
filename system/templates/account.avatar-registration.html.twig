@@ -1,0 +1,13 @@
+{{ hook('HOOK_ACCOUNT_CREATE_BEFORE_FORM') }}
+<form action="{{ getLink('account/create') }}" method="post">
+	{{ csrf() }}
+	<input type="hidden" name="registration_key" value="{{ registration_key }}">
+	{% if request_account_name %}
+		<p><label>Account name <input name="account" value="{{ account_name|e('html_attr') }}" minlength="3" maxlength="32" required></label></p>
+	{% endif %}
+	<p><label>Email address <input type="email" name="email" value="{{ email|e('html_attr') }}" required></label></p>
+	<p><label>Password <input type="password" name="password" autocomplete="new-password" required></label></p>
+	<p><label>Repeat password <input type="password" name="password_confirm" autocomplete="new-password" required></label></p>
+	<p><label><input type="checkbox" name="accept_rules" value="true"{% if accept_rules %} checked{% endif %} required> I accept the <a href="{{ getLink('rules') }}">server rules</a>.</label></p>
+	<button type="submit">Create account</button>
+</form>

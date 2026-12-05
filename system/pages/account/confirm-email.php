@@ -23,7 +23,7 @@ if(empty($hash)) {
 
 // by default link is valid for 30 days
 $accountEmailVerify = AccountEmailVerify::where('hash', $hash)->where('sent_at', '>', time() - 30 * 24 * 60 * 60)->first();
-if(!$accountEmailVerify) {
+if (!$accountEmailVerify || \MyAAC\Registration\AvatarRegistration::ownsAccount($accountEmailVerify->account_id)) {
 	note("Wrong link or link has expired.");
 }
 else

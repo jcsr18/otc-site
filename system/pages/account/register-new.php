@@ -19,6 +19,12 @@ if(!$logged) {
 
 csrfProtect();
 
+if (\MyAAC\Registration\AvatarRegistration::ownsAccount($account_logged->getId())) {
+	http_response_code(403);
+	error('This operation is unavailable for accounts managed by the game service.');
+	return;
+}
+
 if(isset($_POST['reg_password']))
 	$reg_password = encrypt((USE_ACCOUNT_SALT ? $account_logged->getCustomField('salt') : '') . $_POST['reg_password']);
 

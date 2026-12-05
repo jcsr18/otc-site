@@ -19,6 +19,7 @@ if($current_session)
 	$account_logged->load($current_session);
 	if($account_logged->isLoaded() && $account_logged->getPassword() == getSession('password')
 		//&& (!isset($_SESSION['admin']) || admin())
+		&& (!\MyAAC\Registration\AvatarRegistration::ownsAccount($account_logged->getId()) || (int)$account_logged->getCustomField('email_verified') === 1)
 		&& (getSession('remember_me') || getSession('last_visit') > time() - 15 * 60)) {  // login for 15 minutes if "remember me" is not used
 			$logged = true;
 	}

@@ -108,6 +108,7 @@ $account_players->orderBy('id');
 
 $twig->display('account.management.html.twig', array(
 	'welcome_message' => $welcome_message,
+	'avatar_account' => \MyAAC\Registration\AvatarRegistration::ownsAccount($account_logged->getId()),
 	'recovery_key' => $recovery_key,
 	'email_change' => $email_change,
 	'email_request' => $email_request,

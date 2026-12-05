@@ -19,6 +19,12 @@ if(!$logged) {
 
 csrfProtect();
 
+if (\MyAAC\Registration\AvatarRegistration::ownsAccount($account_logged->getId())) {
+	http_response_code(403);
+	error('This operation is unavailable for accounts managed by the game service.');
+	return;
+}
+
 $new_password = $_POST['new_password'] ?? null;
 $new_password_confirm = $_POST['new_password_confirm'] ?? null;
 $old_password = $_POST['old_password'] ?? null;
