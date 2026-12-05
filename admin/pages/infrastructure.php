@@ -20,6 +20,7 @@ if ($isPost && !isValidToken()) {
 $notice = null;
 $status = null;
 $available = false;
+$requestId = (int) getSession('presence_sync_request_id');
 
 try {
     if ($isPost) {
@@ -30,24 +31,26 @@ try {
             $statement->closeCursor();
         }
 
-        $outcome = $request['outcome'] ?? '';
-        $notice = match ($outcome) {
-            'accepted' => 'Solicitação recebida. Aguardando confirmação do Canary.',
-            'deduplicated' => 'Uma sincronização já está pendente no Canary.',
-            'rate_limited' => 'Aguarde o intervalo mínimo antes de solicitar outra sincronização.',
-            default => throw new RuntimeException('Unexpected presence sync outcome'),
-        };
+        $requestId = (int) ($request['request_id'] ?? 0);
+        $requestStatus = $request['status'] ?? '';
+        if ($requestId <= 0 || !in_array($requestStatus, ['pending', 'succeeded', 'failed'], true)) {
+            throw new RuntimeException('Unexpected presence sync response');
+        }
+        setSession('presence_sync_request_id', $requestId);
+        $notice = $requestStatus === 'pending'
+            ? 'Solicitação registrada ou já pendente. Aguardando confirmação do Canary.'
+            : 'O Canary devolveu uma solicitação recente. Confira o estado abaixo.';
         error_log(sprintf(
-            'Presence sync request actor=%d outcome=%s request=%s',
+            'Presence sync request actor=%d status=%s request=%d',
             (int) $account_logged->getId(),
-            $outcome,
-            (string) (int) ($request['request_id'] ?? 0)
+            $requestStatus,
+            $requestId
         ));
     }
 
     $statement = $db->query(
         'SELECT request_id, status, requested_at, completed_at, last_success_at, '
-        . 'TIMESTAMPDIFF(SECOND, requested_at, CURRENT_TIMESTAMP) AS age_seconds '
+        . 'TIMESTAMPDIFF(SECOND, requested_at, UTC_TIMESTAMP()) AS age_seconds '
         . 'FROM v_presence_sync_status ORDER BY requested_at DESC, request_id DESC LIMIT 1'
     );
     $status = $statement->fetch(PDO::FETCH_ASSOC);
@@ -63,13 +66,19 @@ try {
 }
 
 $escape = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$label = match ($status['status'] ?? '') {
-    'pending' => (int) ($status['age_seconds'] ?? 0) >= 60
-        ? 'Sem confirmação após 60 segundos. A solicitação continua pendente.'
-        : 'Pendente de confirmação do Canary.',
-    'succeeded' => 'Sincronização confirmada pelo Canary.',
-    'failed' => 'O Canary informou falha na sincronização.',
-    default => 'Nenhuma sincronização confirmada nesta página.',
+$latestId = (int) ($status['request_id'] ?? 0);
+$label = match (true) {
+    $latestId === 0 => 'Nenhuma solicitação manual registrada.',
+    $requestId > 0 && $requestId !== $latestId => 'A solicitação desta sessão não aparece mais no estado mais recente do Canary.',
+    $requestId === 0 => 'A página acompanha as solicitações feitas nesta sessão.',
+    default => match ($status['status'] ?? '') {
+        'pending' => (int) ($status['age_seconds'] ?? 0) >= 60
+            ? 'Sem confirmação após 60 segundos. A solicitação continua pendente.'
+            : 'Pendente de confirmação do Canary.',
+        'succeeded' => 'Sincronização confirmada pelo Canary.',
+        'failed' => 'O Canary informou falha na sincronização.',
+        default => 'O Canary retornou um estado desconhecido.',
+    },
 };
 $url = ADMIN_URL . '?p=infrastructure';
 ?>
@@ -84,16 +93,18 @@ $url = ADMIN_URL . '?p=infrastructure';
             <div class="alert alert-warning" role="alert">A integração de sincronização está indisponível. Nenhuma execução pôde ser confirmada.</div>
         <?php else: ?>
             <p role="status"><?= $escape($label); ?></p>
-            <?php if ($status): ?>
+            <?php if ($status && ($latestId > 0 || !empty($status['last_success_at']))): ?>
                 <dl>
-                    <dt>Solicitação</dt>
+                    <?php if ($latestId > 0): ?>
+                        <dt>Solicitação mais recente (UTC)</dt>
                     <dd>#<?= $escape($status['request_id']); ?> · <?= $escape($status['requested_at']); ?></dd>
+                    <?php endif; ?>
                     <?php if (!empty($status['completed_at'])): ?>
-                        <dt>Conclusão</dt>
+                        <dt>Conclusão (UTC)</dt>
                         <dd><?= $escape($status['completed_at']); ?></dd>
                     <?php endif; ?>
                     <?php if (!empty($status['last_success_at'])): ?>
-                        <dt>Última sincronização confirmada</dt>
+                        <dt>Última sincronização do Canary (UTC)</dt>
                         <dd><?= $escape($status['last_success_at']); ?></dd>
                     <?php endif; ?>
                 </dl>
