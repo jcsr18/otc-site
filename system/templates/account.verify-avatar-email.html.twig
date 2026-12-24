@@ -1,0 +1,12 @@
+<form action="{{ getLink('account/verify-avatar-email') }}" method="post">
+	{{ csrf() }}
+	<p><label>Verification code <input id="avatar-verification-code" name="verification_token" maxlength="64" pattern="[0-9a-f]{64}" autocomplete="off" required></label></p>
+	<button type="submit">Verify email</button>
+</form>
+<script>
+	const verificationCode = window.location.hash.slice(1);
+	if (/^[0-9a-f]{64}$/.test(verificationCode)) {
+		document.getElementById('avatar-verification-code').value = verificationCode;
+		history.replaceState(null, '', window.location.pathname + window.location.search);
+	}
+</script>

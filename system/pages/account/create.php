@@ -26,6 +26,11 @@ if($logged)
 
 csrfProtect();
 
+if (\MyAAC\Registration\AvatarRegistration::enabled()) {
+	require SYSTEM . 'registration-create.php';
+	return;
+}
+
 if(setting('core.account_create_character_create')) {
 	$createCharacter = new CreateCharacter();
 }

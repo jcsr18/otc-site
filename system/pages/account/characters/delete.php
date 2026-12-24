@@ -19,6 +19,12 @@ if(!$logged) {
 
 csrfProtect();
 
+if (\MyAAC\Registration\AvatarRegistration::ownsAccount($account_logged->getId())) {
+	http_response_code(403);
+	error('This operation is unavailable for accounts managed by the game service.');
+	return;
+}
+
 $player_name = isset($_POST['delete_name']) ? stripslashes($_POST['delete_name']) : null;
 $password_verify = isset($_POST['delete_password']) ? $_POST['delete_password'] : null;
 $password_verify = encrypt((USE_ACCOUNT_SALT ? $account_logged->getCustomField('salt') : '') . $password_verify);

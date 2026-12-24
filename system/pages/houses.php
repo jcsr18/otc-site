@@ -10,6 +10,12 @@
  * @link      https://my-aac.org
  */
 defined('MYAAC') or die('Direct access not allowed!');
+
+if (\MyAAC\Registration\AvatarRegistration::enabled()) {
+	require __DIR__ . '/404.php';
+	return;
+}
+
 $title = 'Houses';
 
 $errors = array();

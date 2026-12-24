@@ -36,7 +36,7 @@ elseif($action == 'step1' && $action_type == 'email')
 		if($player->isLoaded())
 			$account = $player->getAccount();
 
-		if($account->isLoaded())
+		if($account->isLoaded() && !\MyAAC\Registration\AvatarRegistration::ownsAccount($account->getId()))
 		{
 			if($account->getCustomField('email_next') < time())
 				echo 'Please enter e-mail to account with this character.<BR>
@@ -83,7 +83,7 @@ elseif($action == 'sendcode')
 		if($player->isLoaded())
 			$account = $player->getAccount();
 
-		if($account->isLoaded())
+		if($account->isLoaded() && !\MyAAC\Registration\AvatarRegistration::ownsAccount($account->getId()))
 		{
 			if($account->getCustomField('email_next') < time())
 			{
@@ -144,7 +144,7 @@ elseif($action == 'step1' && $action_type == 'reckey')
 		$player->find($nick);
 		if($player->isLoaded())
 			$account = $player->getAccount();
-		if($account->isLoaded())
+		if($account->isLoaded() && !\MyAAC\Registration\AvatarRegistration::ownsAccount($account->getId()))
 		{
 			$account_key = $account->getCustomField('key');
 			if(!empty($account_key))
@@ -186,7 +186,7 @@ elseif($action == 'step2')
 		$player->find($nick);
 		if($player->isLoaded())
 			$account = $player->getAccount();
-		if($account->isLoaded())
+		if($account->isLoaded() && !\MyAAC\Registration\AvatarRegistration::ownsAccount($account->getId()))
 		{
 			$account_key = $account->getCustomField('key');
 			if(!empty($account_key))
@@ -277,7 +277,7 @@ elseif($action == 'step3')
 		$player->find($nick);
 		if($player->isLoaded())
 			$account = $player->getAccount();
-		if($account->isLoaded())
+		if($account->isLoaded() && !\MyAAC\Registration\AvatarRegistration::ownsAccount($account->getId()))
 		{
 			$account_key = $account->getCustomField('key');
 			if(!empty($account_key))
@@ -389,7 +389,7 @@ elseif($action == 'checkcode')
 		$player->find($character);
 		if($player->isLoaded())
 			$account = $player->getAccount();
-		if($account->isLoaded())
+		if($account->isLoaded() && !\MyAAC\Registration\AvatarRegistration::ownsAccount($account->getId()))
 		{
 			if($account->getCustomField('email_code') == $code)
 			{
@@ -473,7 +473,7 @@ elseif($action == 'setnewpassword')
 		$player->find($character);
 		if($player->isLoaded())
 			$account = $player->getAccount();
-		if($account->isLoaded())
+		if($account->isLoaded() && !\MyAAC\Registration\AvatarRegistration::ownsAccount($account->getId()))
 		{
 			if($account->getCustomField('email_code') == $code)
 			{

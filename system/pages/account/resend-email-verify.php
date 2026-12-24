@@ -33,6 +33,10 @@ if (isset($_POST['submit']) && $_POST['submit'] == '1') {
 	$account = new OTS_Account();
 	$account->findByEMail($email);
 	if ($account->isLoaded()) {
+		if (\MyAAC\Registration\AvatarRegistration::ownsAccount($account->getId())) {
+			$errorWithBackButton('To retry delivery, use the original registration form. Contact support if its confirmation has expired.');
+			return;
+		}
 		if ($account->getCustomField('email_verified') == '1') {
 			$errorWithBackButton('This account is already verified! You can <a href=' . getLink('account/manage') . '>log in</a> on the website.');
 			return;

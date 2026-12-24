@@ -13,6 +13,12 @@
 use MyAAC\Models\Monster;
 
 defined('MYAAC') or die('Direct access not allowed!');
+
+if (\MyAAC\Registration\AvatarRegistration::enabled()) {
+	require __DIR__ . '/404.php';
+	return;
+}
+
 $title = 'Monsters';
 
 if (empty($_REQUEST['name'])) {

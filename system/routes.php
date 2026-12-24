@@ -20,6 +20,7 @@ return [
 	['*', 'guilds/base', '404.php', 10],
 
 	['GET', 'account/confirm-email/{hash:alphanum}', 'account/confirm-email.php'],
+	[['GET', 'POST'], 'account/verify-avatar-email', 'account/verify-avatar-email.php'],
 
 	['GET', 'bans/{page:int}', 'bans.php'],
 	[['GET', 'POST'], 'characters/{name:[A-Za-z0-9-_%+\' \[\]]+}', 'characters.php'],

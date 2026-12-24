@@ -12,6 +12,12 @@
 use MyAAC\Models\Spell;
 
 defined('MYAAC') or die('Direct access not allowed!');
+
+if (\MyAAC\Registration\AvatarRegistration::enabled()) {
+	require __DIR__ . '/404.php';
+	return;
+}
+
 $title = 'Spells';
 
 if(isset($_REQUEST['vocation_id'])) {
