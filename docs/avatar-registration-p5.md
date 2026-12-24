@@ -44,3 +44,11 @@ Legacy account creation, verification and password checks keep their original
 paths when the profile is disabled. For active P5 accounts the legacy password
 and email changes, recovery, and direct character creation/deletion are
 unavailable until the game service offers the matching operations.
+
+## Cat?logos p?blicos da base inicial
+
+Com o perfil P5 ativo, as p?ginas nativas de magias, criaturas, monstros
+e casas respondem HTTP 404, inclusive por endere?o direto. Os atalhos
+nativos correspondentes s?o ocultados nos menus sem editar os registros.
+Ao desativar o perfil, p?ginas e atalhos voltam a aparecer. P?ginas de
+plugins e links personalizados continuam sob a configura??o de cada site.

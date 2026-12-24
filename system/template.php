@@ -158,6 +158,11 @@ function get_template_menus(): array
 
 	$menus = [];
 	foreach($result as $menu) {
+		if (\MyAAC\Registration\AvatarRegistration::enabled()
+			&& in_array(trim($menu['link'] ?? ''), ['spells', 'monsters', 'creatures', 'houses'], true)) {
+			continue;
+		}
+
 		if (empty($menu['link'])) {
 			$menu['link'] = 'news';
 		}
